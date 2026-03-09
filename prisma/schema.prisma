@@ -1,0 +1,594 @@
+// CareerSarthi360 — Complete Database Schema
+// PostgreSQL via Supabase + Prisma ORM
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────
+// ENUMS
+// ─────────────────────────────────────────
+
+enum Gender {
+  male
+  female
+  other
+  prefer_not_to_say
+}
+
+enum EducationLevel {
+  tenth
+  twelfth
+  diploma
+  graduation
+  post_graduation
+  phd
+}
+
+enum CurrentStatus {
+  student
+  unemployed
+  employed
+  self_employed
+}
+
+enum JobTypePreference {
+  govt_only
+  private_only
+  both
+}
+
+enum PremiumPlan {
+  basic
+  standard
+  pro
+}
+
+enum ExamCategory {
+  upsc
+  ssc
+  railway
+  banking
+  defence
+  police
+  teaching
+  state_psc
+  insurance
+  post_office
+  other
+}
+
+enum ExamLevel {
+  central
+  state
+  both_levels
+}
+
+enum ExamType {
+  objective
+  descriptive
+  both_types
+  interview_only
+}
+
+enum ExamFrequency {
+  annual
+  biannual
+  irregular
+  ongoing
+}
+
+enum PostingType {
+  central_posting
+  state_posting
+  anywhere_india
+}
+
+enum VacancyStatus {
+  upcoming
+  active
+  closed
+  result_declared
+  cancelled
+}
+
+enum CompanySize {
+  startup
+  small
+  medium
+  large
+  mnc
+}
+
+enum PrivateJobType {
+  full_time
+  part_time
+  contract
+  internship
+  freelance
+}
+
+enum WorkMode {
+  onsite
+  remote
+  hybrid
+}
+
+enum JobSource {
+  naukri
+  linkedin
+  indeed
+  company_direct
+  user_submitted
+}
+
+enum PrivateJobStatus {
+  active
+  closed
+  paused
+}
+
+enum MaterialType {
+  notes
+  pdf
+  video
+  quiz
+  previous_paper
+  mock_test
+}
+
+enum MaterialLanguage {
+  hindi
+  english
+  bilingual
+}
+
+enum Difficulty {
+  beginner
+  intermediate
+  advanced
+}
+
+enum ApplicationStatus {
+  interested
+  applied
+  admit_card_out
+  exam_given
+  result_awaited
+  selected
+  rejected
+  withdrawn
+}
+
+enum BookmarkType {
+  govt_exam
+  govt_vacancy
+  private_job
+  study_material
+}
+
+enum NotificationType {
+  vacancy_alert
+  last_date_reminder
+  exam_date_reminder
+  result_out
+  admit_card
+  new_job_match
+  system
+}
+
+enum NotificationChannel {
+  push
+  sms
+  whatsapp
+  email
+  in_app
+}
+
+enum ApplicationJobType {
+  govt
+  private
+}
+
+enum UserRole {
+  user
+  super_admin
+  content_manager
+  data_entry
+  support
+}
+
+// ─────────────────────────────────────────
+// MODELS
+// ─────────────────────────────────────────
+
+model User {
+  id                String    @id @default(uuid()) @db.Uuid
+  name          String?   @db.VarChar(100)
+  email         String?   @unique @db.VarChar(255)
+  emailVerified DateTime? @map("email_verified")
+  image         String?   @map("image")
+  passwordHash  String?   @map("password_hash") @db.VarChar(255)
+  phone         String?   @unique @db.VarChar(15)
+  
+  accounts      Account[]
+  sessions      Session[]
+  
+  // existing fields...
+  avatarUrl         String?   @map("avatar_url")
+  gender            Gender?
+  dateOfBirth       DateTime? @map("date_of_birth") @db.Date
+  state             String?   @db.VarChar(50)
+  district          String?   @db.VarChar(50)
+  pincode           String?   @db.VarChar(10)
+  educationLevel    EducationLevel? @map("education_level")
+  educationStream   String?   @map("education_stream") @db.VarChar(100)
+  collegeName       String?   @map("college_name") @db.VarChar(200)
+  graduationYear    Int?      @map("graduation_year")
+  currentStatus     CurrentStatus? @map("current_status")
+  currentSalary     Int?      @map("current_salary")
+  preferredJobType  JobTypePreference? @map("preferred_job_type")
+  preferredStates   String[]  @map("preferred_states")
+  languagesKnown    String[]  @map("languages_known")
+  skills            String[]
+  resumeUrl         String?   @map("resume_url")
+  linkedinUrl       String?   @map("linkedin_url")
+  isPremium         Boolean   @default(false) @map("is_premium")
+  premiumPlan       PremiumPlan? @map("premium_plan")
+  premiumExpiresAt  DateTime? @map("premium_expires_at")
+  notificationPrefs Json      @default("{\"push\": true, \"sms\": true, \"whatsapp\": false, \"email\": true}") @map("notification_prefs")
+  onboardingDone    Boolean   @default(false) @map("onboarding_done")
+  role              UserRole  @default(user)
+  fcmTokens         String[]  @map("fcm_tokens")
+  lastActiveAt      DateTime? @map("last_active_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  applications      UserApplication[]
+  bookmarks         UserBookmark[]
+  notifications     NotificationLog[]
+  chatSessions      ChatSession[]
+  examProfiles      UserExamProfile[]
+
+  @@index([email])
+  @@index([phone])
+  @@index([state])
+  @@index([educationLevel])
+  @@index([preferredJobType])
+  @@map("users")
+}
+
+model GovtExam {
+  id                    String    @id @default(uuid()) @db.Uuid
+  name                  String    @db.VarChar(200)
+  shortName             String?   @map("short_name") @db.VarChar(50)
+  conductingBody        String?   @map("conducting_body") @db.VarChar(200)
+  category              ExamCategory
+  subCategory           String?   @map("sub_category") @db.VarChar(100)
+  description           String?
+  eligibilitySummary    String?   @map("eligibility_summary")
+  minAge                Int?      @map("min_age")
+  maxAge                Int?      @map("max_age")
+  minEducation          EducationLevel? @map("min_education")
+  educationStreams      String[]  @map("education_streams")
+  examLevel             ExamLevel? @map("exam_level")
+  applicableStates      String[]  @map("applicable_states")
+  examType              ExamType? @map("exam_type")
+  totalStages           Int?      @map("total_stages")
+  selectionStages       Json?     @map("selection_stages")
+  examFrequency         ExamFrequency? @map("exam_frequency")
+  approxVacancies       Int?      @map("approx_vacancies")
+  payScaleMin           Int?      @map("pay_scale_min")
+  payScaleMax           Int?      @map("pay_scale_max")
+  payGrade              String?   @map("pay_grade") @db.VarChar(50)
+  jobProfile            String?   @map("job_profile")
+  postingType           PostingType? @map("posting_type")
+  officialWebsite       String?   @map("official_website")
+  officialNotificationUrl String? @map("official_notification_url")
+  syllabusUrl           String?   @map("syllabus_url")
+  previousPapersUrl     String?   @map("previous_papers_url")
+  isActive              Boolean   @default(true) @map("is_active")
+  lastExamDate          DateTime? @map("last_exam_date") @db.Date
+  nextExpectedDate      DateTime? @map("next_expected_date") @db.Date
+  slug                  String    @unique @db.VarChar(200)
+  metaTitle             String?   @map("meta_title") @db.VarChar(200)
+  metaDescription       String?   @map("meta_description") @db.VarChar(500)
+  viewCount             Int       @default(0) @map("view_count")
+  bookmarkCount         Int       @default(0) @map("bookmark_count")
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  vacancies             GovtVacancy[]
+  syllabus              ExamSyllabus[]
+  studyMaterials        StudyMaterial[]
+  examProfiles          UserExamProfile[]
+
+  @@index([category])
+  @@index([examLevel])
+  @@index([applicableStates])
+  @@map("govt_exams")
+}
+
+model GovtVacancy {
+  id                    String    @id @default(uuid()) @db.Uuid
+  examId                String?   @map("exam_id") @db.Uuid
+  title                 String    @db.VarChar(300)
+  department            String?   @db.VarChar(200)
+  ministry              String?   @db.VarChar(200)
+  state                 String?   @db.VarChar(50)
+  totalVacancies        Int?      @map("total_vacancies")
+  vacancyBreakdown      Json?     @map("vacancy_breakdown")
+  notificationNo        String?   @map("notification_no") @db.VarChar(100)
+  notificationDate      DateTime? @map("notification_date") @db.Date
+  applyStartDate        DateTime? @map("apply_start_date") @db.Date
+  applyEndDate          DateTime  @map("apply_end_date") @db.Date
+  examDate              DateTime? @map("exam_date") @db.Date
+  resultDate            DateTime? @map("result_date") @db.Date
+  admitCardDate         DateTime? @map("admit_card_date") @db.Date
+  minAge                Int?      @map("min_age")
+  maxAge                Int?      @map("max_age")
+  ageRelaxation         Json?     @map("age_relaxation")
+  minEducation          EducationLevel? @map("min_education")
+  educationDetails      String?   @map("education_details")
+  payScale              String?   @map("pay_scale") @db.VarChar(100)
+  payScaleMin           Int?      @map("pay_scale_min")
+  payScaleMax           Int?      @map("pay_scale_max")
+  inHandSalary          Int?      @map("in_hand_salary")
+  applicationFee        Json?     @map("application_fee")
+  applicationUrl        String?   @map("application_url")
+  officialSite          String?   @map("official_site")
+  notificationPdfUrl    String?   @map("notification_pdf_url")
+  syllabusUrl           String?   @map("syllabus_url")
+  examPattern           String?   @map("exam_pattern")
+  selectionProcess      String[]  @map("selection_process")
+  jobLocation           String?   @map("job_location") @db.VarChar(200)
+  postingDetails        String?   @map("posting_details")
+  status                VacancyStatus @default(active)
+  isFeatured            Boolean   @default(false) @map("is_featured")
+  source                String?   @db.VarChar(100)
+  sourceUrl             String?   @map("source_url")
+  viewCount             Int       @default(0) @map("view_count")
+  applicationCount      Int       @default(0) @map("application_count")
+  slug                  String    @unique @db.VarChar(300)
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  exam                  GovtExam? @relation(fields: [examId], references: [id])
+  applications          UserApplication[]
+
+  @@index([applyEndDate])
+  @@index([status])
+  @@index([state])
+  @@index([payScaleMin])
+  @@map("govt_vacancies")
+}
+
+model PrivateJob {
+  id                String    @id @default(uuid()) @db.Uuid
+  title             String    @db.VarChar(300)
+  companyName       String    @map("company_name") @db.VarChar(200)
+  companyLogoUrl    String?   @map("company_logo_url")
+  companySize       CompanySize? @map("company_size")
+  industry          String?   @db.VarChar(100)
+  jobType           PrivateJobType? @map("job_type")
+  workMode          WorkMode? @map("work_mode")
+  city              String?   @db.VarChar(100)
+  state             String?   @db.VarChar(50)
+  experienceMin     Int?      @map("experience_min")
+  experienceMax     Int?      @map("experience_max")
+  salaryMin         Int?      @map("salary_min")
+  salaryMax         Int?      @map("salary_max")
+  salaryDisclosed   Boolean   @default(true) @map("salary_disclosed")
+  skillsRequired    String[]  @map("skills_required")
+  educationRequired EducationLevel? @map("education_required")
+  jobDescription    String?   @map("job_description")
+  responsibilities  String[]
+  requirements      String[]
+  perksBenefits     String[]  @map("perks_benefits")
+  applicationUrl    String?   @map("application_url")
+  applyEmail        String?   @map("apply_email") @db.VarChar(255)
+  applyByDate       DateTime? @map("apply_by_date") @db.Date
+  source            JobSource?
+  sourceUrl         String?   @map("source_url")
+  isVerified        Boolean   @default(false) @map("is_verified")
+  isFeatured        Boolean   @default(false) @map("is_featured")
+  isFresherJob      Boolean   @default(false) @map("is_fresher_job")
+  viewCount         Int       @default(0) @map("view_count")
+  applicationCount  Int       @default(0) @map("application_count")
+  status            PrivateJobStatus @default(active)
+  slug              String    @unique @db.VarChar(300)
+  postedAt          DateTime? @map("posted_at")
+  expiresAt         DateTime? @map("expires_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  applications      UserApplication[]
+
+  @@index([postedAt])
+  @@index([city])
+  @@index([industry])
+  @@index([experienceMin])
+  @@index([isFresherJob])
+  @@map("private_jobs")
+}
+
+model ExamSyllabus {
+  id              String    @id @default(uuid()) @db.Uuid
+  examId          String    @map("exam_id") @db.Uuid
+  stage           String?   @db.VarChar(100)
+  subject         String?   @db.VarChar(100)
+  topics          Json?
+  totalMarks      Int?      @map("total_marks")
+  totalQuestions  Int?      @map("total_questions")
+  durationMinutes Int?      @map("duration_minutes")
+  negativeMarking Decimal?  @map("negative_marking") @db.Decimal(3, 2)
+  language        String?   @db.VarChar(50)
+  notes           String?
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  exam            GovtExam  @relation(fields: [examId], references: [id])
+
+  @@map("exam_syllabus")
+}
+
+model StudyMaterial {
+  id              String    @id @default(uuid()) @db.Uuid
+  examId          String?   @map("exam_id") @db.Uuid
+  subject         String?   @db.VarChar(100)
+  topic           String?   @db.VarChar(200)
+  type            MaterialType
+  title           String    @db.VarChar(300)
+  description     String?
+  contentUrl      String?   @map("content_url")
+  thumbnailUrl    String?   @map("thumbnail_url")
+  language        MaterialLanguage @default(hindi)
+  difficulty      Difficulty @default(beginner)
+  isFree          Boolean   @default(true) @map("is_free")
+  isPremium       Boolean   @default(false) @map("is_premium")
+  durationMinutes Int?      @map("duration_minutes")
+  fileSizeMb      Decimal?  @map("file_size_mb")
+  sourceName      String?   @map("source_name") @db.VarChar(100)
+  sourceUrl       String?   @map("source_url")
+  viewCount       Int       @default(0) @map("view_count")
+  downloadCount   Int       @default(0) @map("download_count")
+  rating          Decimal?  @db.Decimal(3, 2)
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  exam            GovtExam? @relation(fields: [examId], references: [id])
+
+  @@map("study_materials")
+}
+
+model UserApplication {
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  jobType         ApplicationJobType @map("job_type")
+  govtVacancyId   String?   @map("govt_vacancy_id") @db.Uuid
+  privateJobId    String?   @map("private_job_id") @db.Uuid
+  status          ApplicationStatus @default(interested)
+  appliedAt       DateTime? @map("applied_at") @db.Date
+  applicationNo   String?   @map("application_no") @db.VarChar(100)
+  notes           String?
+  reminderDate    DateTime? @map("reminder_date") @db.Date
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  user            User      @relation(fields: [userId], references: [id])
+  govtVacancy     GovtVacancy? @relation(fields: [govtVacancyId], references: [id])
+  privateJob      PrivateJob?  @relation(fields: [privateJobId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+  @@map("user_applications")
+}
+
+model UserBookmark {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  itemType  BookmarkType @map("item_type")
+  itemId    String    @map("item_id") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([itemType])
+  @@map("user_bookmarks")
+}
+
+model NotificationLog {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  type      NotificationType
+  title     String    @db.VarChar(200)
+  message   String
+  actionUrl String?   @map("action_url")
+  channel   NotificationChannel
+  isRead    Boolean   @default(false) @map("is_read")
+  sentAt    DateTime  @default(now()) @map("sent_at")
+  readAt    DateTime? @map("read_at")
+
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@map("notifications_log")
+}
+
+model ChatSession {
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String?   @map("user_id") @db.Uuid
+  sessionToken    String    @unique @map("session_token") @db.VarChar(100)
+  messages        Json      @default("[]")
+  context         Json      @default("{}")
+  totalTokensUsed Int       @default(0) @map("total_tokens_used")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  lastMessageAt   DateTime? @map("last_message_at")
+
+  user            User?     @relation(fields: [userId], references: [id])
+
+  @@map("chat_sessions")
+}
+
+model UserExamProfile {
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  examId            String    @map("exam_id") @db.Uuid
+  targetYear        Int?      @map("target_year")
+  preparationStart  DateTime? @map("preparation_start") @db.Date
+  studyPlan         Json?     @map("study_plan")
+  dailyStudyHours   Int?      @map("daily_study_hours")
+  mockTestsGiven    Int       @default(0) @map("mock_tests_given")
+  bestScore         Decimal?  @map("best_score")
+  weakSubjects      String[]  @map("weak_subjects")
+  strongSubjects    String[]  @map("strong_subjects")
+  notes             String?
+  isActive          Boolean   @default(true) @map("is_active")
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  user              User      @relation(fields: [userId], references: [id])
+  exam              GovtExam  @relation(fields: [examId], references: [id])
+
+  @@map("user_exam_profiles")
+}
+
+model Account {
+  id                 String  @id @default(uuid()) @db.Uuid
+  userId             String  @map("user_id") @db.Uuid
+  type               String
+  provider           String
+  providerAccountId  String  @map("provider_account_id")
+  refresh_token      String? @db.Text
+  access_token       String? @db.Text
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String? @db.Text
+  session_state      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(uuid()) @db.Uuid
+  sessionToken String   @unique @map("session_token")
+  userId       String   @map("user_id") @db.Uuid
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
